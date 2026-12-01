@@ -33,3 +33,8 @@ make_gamma <- function(
     as.vector(B %*% gamma_coef)
 }
 
+
+
+
+
+

@@ -84,6 +84,7 @@ CTCRW_filter_master <- function(
       drift_vec[5] <- gamma_vec[i] * (delta[i] - (1-ebd)/beta_vert_vec[i])
     }
     
+    
     if(model_type == "gammat_vert_depth") {
       
       ebd <- exp(-beta_vert_vec[i] * delta[i])

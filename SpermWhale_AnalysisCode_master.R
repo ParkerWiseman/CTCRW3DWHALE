@@ -26,11 +26,11 @@ set.seed(123)
 # MODEL SELECTION
 ############################################################
 
-# model_type <- "no_gammat"
+model_type <- "no_gammat"
 
 # model_type <- "gammat_vert_timeofday"
 
-  model_type <- "gammat_vert_depth"
+# model_type <- "gammat_vert_depth"
 
 
 ############################################################
@@ -44,10 +44,14 @@ source("utility_master.R")
 
 
 ############################################################
-# LOAD DATA
+# INPUT AND LOAD DATA FILE
 ############################################################
 
-whale <- read.csv("sperm_whale_processed.csv")
+data_file <- "sperm_whale_processed.csv"
+
+# data_file <- "sperm_whale_processed_1MinDepthYMD.csv"
+
+whale <- read.csv(data_file)
 
 ############################################################
 # DO NOT OVERWRITE HDOP
@@ -664,7 +668,7 @@ if(model_type == "gammat_vert_depth") {
   
   # gamma_vec_hat <- alpha0_hat + alpha1_hat * (smooth_track$depth / 1000)
   gamma_vec_hat <- alpha0_hat + alpha1_hat * ((smooth_track$depth / 1000) + 1)
-
+  
 }
 
 smooth_track$gamma <- gamma_vec_hat
@@ -1126,12 +1130,51 @@ print(p_xy)
 # OPTIONAL: SAVE SMOOTHED TRACK
 ############################################################
 
-write.csv(smooth_track, "sperm_whale_CTCRW_smoothed_track.csv", row.names = FALSE)
+if(data_file == "sperm_whale_processed.csv") {
+  
+  smoothed_file <- "sperm_whale_CTCRW_smoothed_track.csv"
+  
+} else if(data_file == "sperm_whale_processed_1MinDepthYMD.csv") {
+  
+  smoothed_file <- "sperm_whale_CTCRW_smoothed_track_1MinDepthYMD.csv"
+  
+} else {
+  
+  smoothed_file <- "sperm_whale_CTCRW_smoothed_track_unknown.csv"
+  
+}
 
-cat("\nSMOOTHED TRACK CREATED\n======================\n")
-cat("Number of observations: ", N, "\n")
-cat("Number of smoothed states: ", nrow(smooth_track), "\n")
-cat("Smoothed track saved to: sperm_whale_CTCRW_smoothed_track.csv\n")
+write.csv(
+  smooth_track,
+  smoothed_file,
+  row.names = FALSE
+)
+
+cat(
+  "\nSMOOTHED TRACK CREATED\n",
+  "======================\n",
+  sep = ""
+)
+
+cat(
+  "Number of observations: ",
+  N,
+  "\n"
+)
+
+cat(
+  "Number of smoothed states: ",
+  nrow(smooth_track),
+  "\n"
+)
+
+cat(
+  "Smoothed track saved to: ",
+  smoothed_file,
+  "\n",
+  sep = ""
+)
+
 cat("\nDONE.\n")
 
 
