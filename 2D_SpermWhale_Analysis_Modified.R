@@ -1,7 +1,7 @@
 
 
 ############################################################
-# SpermWhale_2D_CTCRW.R
+# 2D_SpermWhale_Analysis_Modified.R
 #
 # Fit supervisor's 2D CTCRW model to sperm whale data
 ############################################################
@@ -259,10 +259,16 @@ smooth_track <- data.frame(
   vy = smooth$pred[,4]
 )
 
-n_100 <- min(100, nrow(plot_obs))
+n_100 <- min(100, nrow(whale))
 
-plot_obs_100 <- plot_obs[1:n_100, ]
-plot_smooth_100 <- plot_smooth[1:n_100, ]
+plot_obs_100 <- whale[1:n_100, ]
+plot_smooth_100 <- smooth_track[1:n_100, ]
+
+
+#n_100 <- min(100, nrow(plot_obs))
+#
+#plot_obs_100 <- plot_obs[1:n_100, ]
+#plot_smooth_100 <- plot_smooth[1:n_100, ]
 
 
 ggplot() +
@@ -339,6 +345,7 @@ n_plot <- min(1000, nrow(smooth_track))
 
 plot_obs <- whale[1:n_plot, ]
 plot_smooth <- smooth_track[1:n_plot, ]
+
 
 ggplot() +
   geom_point(

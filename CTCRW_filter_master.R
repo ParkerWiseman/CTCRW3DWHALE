@@ -89,7 +89,7 @@ CTCRW_filter_master <- function(
       
       ebd <- exp(-beta_vert_vec[i] * delta[i])
       
-      # gamma_t <- alpha0 + alpha1*(aest[i,5]/1000)
+      #  gamma_t <- alpha0 + alpha1*(aest[i,5]/1000)
       gamma_t <- alpha0 + alpha1 * ((aest[i,5] / 1000) + 1)
       
       drift_vec[6] <- (1-ebd)*gamma_t

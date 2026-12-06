@@ -42,6 +42,7 @@ source("CTCRW_filter_master3gammas.R")
 source("CTCRW_smoother_master.R")
 source("neg_loglikelihood_master3gammas.R")
 source("utility_master.R")
+source("matrices.R")
 
 ############################################################
 # LOAD DATA

@@ -2,7 +2,7 @@
 
 
 ############################################################
-# SpermWhale_NoMeasurementError_Good.R
+# SpermWhale_NoMeasurementError_ChangedPlotting_ZoomedIn.R
 #
 # 3D CTCRW sperm whale model (supervisor-style filter + RTS smoother)
 ############################################################
@@ -772,6 +772,72 @@ p_y <- ggplot() +
   theme_minimal()
 
 print(p_y)
+
+
+############################################################
+# PLOT 4: X VS Y
+############################################################
+
+xy_data <- plot_data %>%
+  filter(
+    !is.na(x),
+    !is.na(y)
+  )
+
+n_xy_plot <- min(1000, nrow(xy_data))
+
+xy_subset <- xy_data[1:n_xy_plot, ]
+
+p_xy <- ggplot() +
+  
+  # observed track
+  geom_path(
+    data = xy_subset,
+    aes(x = x, y = y),
+    color = "green",
+    linewidth = 1
+  ) +
+  
+  # smoothed track
+  geom_path(
+    data = xy_subset,
+    aes(x = smooth_x, y = smooth_y),
+    color = "red",
+    linewidth = 1
+  ) +
+  
+  # observed positions
+  geom_point(
+    data = xy_subset,
+    aes(x = x, y = y),
+    color = "blue",
+    alpha = 0.5
+  ) +
+  
+  # smoothed positions
+  geom_point(
+    data = xy_subset,
+    aes(x = smooth_x, y = smooth_y),
+    color = "orange",
+    size = 1
+  ) +
+  
+  labs(
+    title = paste0(
+      "X vs Y — CTCRW Smoothed Track (First ",
+      n_xy_plot,
+      " horizontal observations)"
+    ),
+    subtitle =
+      "Blue = observations; Green = observed track; Orange = smoothed states; Red = smoothed track",
+    x = "X Position",
+    y = "Y Position"
+  ) +
+  
+  coord_equal() +
+  theme_minimal()
+
+print(p_xy)
 
 ############################################################
 # OPTIONAL: SAVE SMOOTHED TRACK
