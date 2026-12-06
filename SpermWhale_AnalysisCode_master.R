@@ -26,7 +26,7 @@ set.seed(123)
 # MODEL SELECTION
 ############################################################
 
-model_type <- "no_gammat"
+  model_type <- "no_gammat"
 
 # model_type <- "gammat_vert_timeofday"
 
@@ -41,15 +41,18 @@ source("CTCRW_filter_master.R")
 source("CTCRW_smoother_master.R")
 source("neg_loglikelihood_master.R")
 source("utility_master.R")
-
+source("matrices.R")
 
 ############################################################
 # INPUT AND LOAD DATA FILE
 ############################################################
 
-data_file <- "sperm_whale_processed.csv"
+  data_file <- "sperm_whale_processed.csv"
 
 # data_file <- "sperm_whale_processed_1MinDepthYMD.csv"
+
+# data_file <- "sperm_whale_4405963_processed_1MinDepthYMD.csv"
+
 
 whale <- read.csv(data_file)
 
@@ -1237,6 +1240,44 @@ if(model_type == "gammat_vert_timeofday") {
       y = expression(gamma[t]),
       title = expression(hat(gamma)[t]~"vs Hour of Day")
     )
+  
+  ############################################################
+  # PLOT: GAMMA_t VS TIME (FIRST 48 HOURS)
+  ############################################################
+  
+  gamma_time_df <- data.frame(
+    time  = aug$time,
+    gamma = gamma_vec_hat
+  )
+  
+  start_time <- min(gamma_time_df$time)
+  
+  gamma_time_df_48h <- gamma_time_df %>%
+    filter(
+      time <= start_time + hours(48)
+    )
+  
+  p_gamma_48h <- ggplot(
+    gamma_time_df_48h,
+    aes(
+      x = time,
+      y = gamma
+    )
+  ) +
+    geom_line(
+      colour = "black",
+      linewidth = 0.6
+    ) +
+    theme_minimal() +
+    labs(
+      title = expression(
+        hat(gamma)[t] ~ "vs Time (First 48 Hours)"
+      ),
+      x = "Time",
+      y = expression(gamma[t])
+    )
+  
+  print(p_gamma_48h)
   
   summary(smooth_track$vdepth)
   summary(gamma_vec_hat)
