@@ -53,9 +53,9 @@ source("matrices_xyz.R")
 
 # data_file <- "sperm_whale_4405963_processed_1MinDepthYMD.csv"
 
-# data_file <- "sperm_whale_4405910_processed_1MinDepthYMD.csv"
+  data_file <- "sperm_whale_4405910_processed_1MinDepthYMD.csv"
 
-  data_file <- "sperm_whale_4700837_processed_1MinDepthYMD.csv"
+# data_file <- "sperm_whale_4700837_processed_1MinDepthYMD.csv"
 
 
 whale <- read.csv(data_file)
@@ -1222,6 +1222,65 @@ p_xy_smooth <- ggplot() +
 
 print(p_xy_smooth)
 
+
+
+############################################################
+# PLOT 6: INTERACTIVE 3D SMOOTHED MOVEMENT TRACK
+############################################################
+
+# Surface observations only
+obs_3d <- aug %>%
+  filter(
+    !is.na(x),
+    !is.na(y),
+    !is.na(depth)
+  )
+
+p_3d <- plot_ly()
+
+# Smoothed 3D trajectory
+p_3d <- p_3d %>%
+  add_trace(
+    data = smooth_track,
+    x = ~x,
+    y = ~y,
+    z = ~depth,
+    type = "scatter3d",
+    mode = "lines",
+    line = list(
+      color = "red",
+      width = 4
+    ),
+    name = "Smoothed CTCRW Track"
+  )
+
+# Surface observations
+p_3d <- p_3d %>%
+  add_trace(
+    data = obs_3d,
+    x = ~x,
+    y = ~y,
+    z = ~depth,
+    type = "scatter3d",
+    mode = "markers",
+    marker = list(
+      color = "blue",
+      size = 3
+    ),
+    name = "Observed Surface Locations"
+  )
+
+p_3d <- p_3d %>%
+  layout(
+    title = "3D Smoothed Sperm Whale Movement Track",
+    scene = list(
+      xaxis = list(title = "X Position (m)"),
+      yaxis = list(title = "Y Position (m)"),
+      zaxis = list(title = "Depth (m)")
+    )
+  )
+
+p_3d
 
 
 ############################################################
