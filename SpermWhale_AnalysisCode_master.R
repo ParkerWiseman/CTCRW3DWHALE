@@ -47,11 +47,15 @@ source("matrices.R")
 # INPUT AND LOAD DATA FILE
 ############################################################
 
-  data_file <- "sperm_whale_processed.csv"
+# data_file <- "sperm_whale_processed.csv"
 
 # data_file <- "sperm_whale_processed_1MinDepthYMD.csv"
 
 # data_file <- "sperm_whale_4405963_processed_1MinDepthYMD.csv"
+
+# data_file <- "sperm_whale_4405910_processed_1MinDepthYMD.csv"
+
+  data_file <- "sperm_whale_4700837_processed_1MinDepthYMD.csv"
 
 
 whale <- read.csv(data_file)
@@ -1126,6 +1130,41 @@ p_xy <- ggplot() +
   theme_minimal()
 
 print(p_xy)
+
+
+############################################################
+# PLOT 5: X VS Y with horizontal smoothed track
+############################################################
+
+
+p_xy_smooth <- ggplot() +
+  
+  # observed locations
+  geom_point(
+    data = xy_data,
+    aes(x = x, y = y),
+    colour = "blue",
+    alpha = 0.5
+  ) +
+  
+  # smooth CTCRW trajectory
+  geom_path(
+    data = smooth_track,
+    aes(x = x, y = y),
+    colour = "red",
+    linewidth = 1
+  ) +
+  
+  labs(
+    title = "Smoothed Horizontal CTCRW Track",
+    x = "X Position",
+    y = "Y Position"
+  ) +
+  
+  coord_equal() +
+  theme_minimal()
+
+print(p_xy_smooth)
 
 
 
