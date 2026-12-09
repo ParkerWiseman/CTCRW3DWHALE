@@ -51,11 +51,19 @@ source("matrices_xyz.R")
 
 # data_file <- "sperm_whale_processed_1MinDepthYMD.csv"
 
+# data_file <- "sperm_whale_4405883_processed_1MinDepthYMD_WithUTMCoords.csv"
+
 # data_file <- "sperm_whale_4405963_processed_1MinDepthYMD.csv"
 
-  data_file <- "sperm_whale_4405910_processed_1MinDepthYMD.csv"
+# data_file <- "sperm_whale_4405963_processed_1MinDepthYMD_WithUTMCoords.csv"
+
+# data_file <- "sperm_whale_4405910_processed_1MinDepthYMD.csv"
+
+# data_file <- "sperm_whale_4405910_processed_1MinDepthYMD_WithUTMCoords.csv"
 
 # data_file <- "sperm_whale_4700837_processed_1MinDepthYMD.csv"
+
+# data_file <- "sperm_whale_4700837_processed_1MinDepthYMD_WithUTMCoords.csv"
 
 
 whale <- read.csv(data_file)
@@ -669,10 +677,27 @@ cat("z RMS speed nu_z (m/s): ",nu_z_hat,"\n")
 delta <- c(diff(aug$Time_sec),0)
 
 
+#Hmat_zero <- matrix(0, N, 3)
+#Hmat_zero[,1] <- 100^2
+#Hmat_zero[,2] <- 100^2
+#Hmat_zero[,3] <- 10^2
+
 Hmat_zero <- matrix(0, N, 3)
-Hmat_zero[,1] <- 100^2
-Hmat_zero[,2] <- 100^2
-Hmat_zero[,3] <- 10^2
+
+# constant depth-measurement variance
+Hmat_zero[,3] <- 2^2
+
+# initialize horizontal variances
+Hmat_zero[,1] <- 25^2
+Hmat_zero[,2] <- 25^2
+
+# rows with observed GPS locations
+gps_rows <- !is.na(aug$x) & !is.na(aug$y)
+
+# HDOP-weighted horizontal variances
+Hmat_zero[gps_rows,1] <- 25^2 * aug$hdop[gps_rows]
+
+Hmat_zero[gps_rows,2] <- 25^2 * aug$hdop[gps_rows]
 
 
 a1 <- c(
@@ -1224,8 +1249,140 @@ print(p_xy_smooth)
 
 
 
+
+
+
+######################################################################
+# PLOT 6: SMOOTHED HORIZONTAL TRACK OVER GULF OF CALIFORNIA COASTLINE
+######################################################################
+
+library(sf)
+library(rnaturalearth)
+library(rnaturalearthdata)
+
 ############################################################
-# PLOT 6: INTERACTIVE 3D SMOOTHED MOVEMENT TRACK
+# Recover original UTM coordinates
+############################################################
+
+xmin <- unique(na.omit(whale$x_offset))[1]
+ymin <- unique(na.omit(whale$y_offset))[1]
+
+smooth_track$utm_x <- smooth_track$x + xmin
+smooth_track$utm_y <- smooth_track$y + ymin
+
+############################################################
+# Convert smoothed track to lon/lat
+############################################################
+
+smooth_sf <- st_as_sf(
+  smooth_track,
+  coords = c("utm_x", "utm_y"),
+  crs = "+proj=utm +zone=10"
+)
+
+smooth_sf <- st_transform(
+  smooth_sf,
+  crs = 4326
+)
+
+smooth_lonlat <- cbind(
+  smooth_track,
+  st_coordinates(smooth_sf)
+)
+
+names(smooth_lonlat)[
+  (ncol(smooth_lonlat)-1):ncol(smooth_lonlat)
+] <- c("lon","lat")
+
+############################################################
+# Surface observations (GPS locations)
+############################################################
+
+obs_lonlat <- whale %>%
+  filter(
+    !is.na(lon),
+    !is.na(lat)
+  )
+
+############################################################
+# Medium-resolution coastline
+############################################################
+
+coast <- ne_countries(
+  scale = "medium",
+  returnclass = "sf"
+)
+
+############################################################
+# Plot limits
+############################################################
+
+lon_range <- range(
+  c(obs_lonlat$lon, smooth_lonlat$lon),
+  na.rm = TRUE
+)
+
+lat_range <- range(
+  c(obs_lonlat$lat, smooth_lonlat$lat),
+  na.rm = TRUE
+)
+
+############################################################
+# Plot
+############################################################
+
+p_coast <- ggplot() +
+  
+  geom_sf(
+    data = coast,
+    fill = "grey80",
+    colour = "black",
+    linewidth = 0.2
+  ) +
+  
+  geom_path(
+    data = smooth_lonlat,
+    aes(
+      x = lon,
+      y = lat
+    ),
+    colour = "red",
+    linewidth = 0.8
+  ) +
+  
+  geom_point(
+    data = obs_lonlat,
+    aes(
+      x = lon,
+      y = lat
+    ),
+    colour = "blue",
+    size = 0.8,
+    alpha = 0.6
+  ) +
+  
+  coord_sf(
+    xlim = lon_range + c(-0.2, 0.2),
+    ylim = lat_range + c(-0.2, 0.2),
+    expand = FALSE
+  ) +
+  
+  labs(
+    title = "CTCRW Smoothed Track Over Gulf of California Coastline",
+    subtitle = "Blue = GPS observations, Red = smoothed CTCRW trajectory",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  
+  theme_minimal()
+
+print(p_coast)
+
+
+
+
+############################################################
+# PLOT 7: INTERACTIVE 3D SMOOTHED MOVEMENT TRACK
 ############################################################
 
 # Surface observations only

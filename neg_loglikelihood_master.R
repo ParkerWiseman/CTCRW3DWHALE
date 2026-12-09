@@ -72,10 +72,24 @@ neg_loglikelihood_master <- function(
   beta_horiz_vec <- rep(beta_horiz, N)
   beta_vert_vec  <- rep(beta_vert,  N)
   
+  #Hmat <- matrix(0, N, 3)
+  #Hmat[,1] <- 5^2   # x
+  #Hmat[,2] <- 5^2   # y
+  #Hmat[,3] <- 10^2  # depth
+  
   Hmat <- matrix(0, N, 3)
-  Hmat[,1] <- 5^2   # x
-  Hmat[,2] <- 5^2   # y
-  Hmat[,3] <- 10^2  # depth
+  
+  Hmat[,3] <- 2^2
+  
+  gps_rows <- !is.na(data_aug$x) &
+    !is.na(data_aug$y)
+  
+  Hmat[,1] <- 25^2
+  Hmat[,2] <- 25^2
+  
+  Hmat[gps_rows,1] <- 25^2 * data_aug$hdop[gps_rows]
+  
+  Hmat[gps_rows,2] <-25^2 * data_aug$hdop[gps_rows]
   
   
   a <- c(
